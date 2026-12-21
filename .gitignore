@@ -1,0 +1,14 @@
+# Personal data and secrets
+.env
+data/
+*.sqlite3
+*.sqlite3-*
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
