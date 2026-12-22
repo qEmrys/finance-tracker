@@ -6,6 +6,7 @@ Shows where the money goes. Card transactions from [Monobank](https://www.monoba
 - **Resumable**: progress is saved after every statement window, so a closed laptop or Ctrl+C does not restart the history.
 - **Categories** from your own merchant rules first, then from the merchant category code (MCC).
 - **Internal transfers** between your own cards are detected and excluded from spending.
+- **Cancelled payments** are matched with their cancellations and excluded from spending too.
 
 ```sql
 select category, sum(amount) as uah from v_spending where date >= '2025-06-01' group by category order by uah desc;
@@ -27,7 +28,7 @@ transport            742.0
 ```
 Monobank API ──> monobank.py ──> core.py ──> SQLite ──> v_transactions, v_spending ──> Jupyter
                  rate limit,     windows,      ▲
-                 retries         resume        └── categories.py, transfers.py
+                 retries         resume        └── categories.py, transfers.py, cancellations.py
 ```
 
 - The API returns at most 31 days per request and allows one request per minute. The first sync walks back window by window until it meets several empty windows in a row or the bank refuses an older period. A year of history for two cards takes about 25 minutes.
@@ -73,7 +74,7 @@ notepad data\category_rules.toml
 uv run python -m finance_tracker.categorize
 ```
 
-The last command recalculates the categories of all stored transactions. The available categories are the keys of `MCC_CATEGORIES` in [categories.py](src/finance_tracker/categories.py), plus `income` and `other`. `internal` is assigned automatically.
+The last command recalculates the categories, internal transfers and cancellations of all stored transactions. The available categories are the keys of `MCC_CATEGORIES` in [categories.py](src/finance_tracker/categories.py), plus `income` and `other`. `internal` is assigned automatically.
 
 ### Analysis
 
@@ -86,7 +87,7 @@ spending = pd.read_sql("select * from v_spending", conn, parse_dates=["datetime"
 spending.groupby("category")["amount"].sum().sort_values(ascending=False)
 ```
 
-`v_spending` has only expenses, with positive amounts and without internal transfers. `v_transactions` has everything, with signed amounts. Both use UAH and Europe/Kyiv time.
+`v_spending` has only expenses, with positive amounts and without internal transfers and cancelled payments. `v_transactions` has everything, with signed amounts; filter it by `is_internal` and `is_cancelled` when you look at income. Both use UAH and Europe/Kyiv time.
 
 ## Schedule (Windows)
 

@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     amount INTEGER NOT NULL,
     category TEXT,
     is_internal INTEGER NOT NULL DEFAULT 0,
+    is_cancelled INTEGER NOT NULL DEFAULT 0,
     raw TEXT NOT NULL,
     first_seen TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -66,14 +67,23 @@ SELECT
     t.mcc,
     a.type AS card,
     t.hold,
-    t.is_internal
+    t.is_internal,
+    t.is_cancelled
 FROM transactions t
 JOIN accounts a ON a.id = t.account_id;
 
 CREATE VIEW IF NOT EXISTS v_spending AS
 SELECT id, datetime, date, -amount AS amount, category, merchant, mcc, card, hold
 FROM v_transactions
-WHERE direction = 'expense' AND NOT is_internal;
+WHERE direction = 'expense' AND NOT is_internal AND NOT is_cancelled;
+"""
+
+ADD_IS_CANCELLED = """
+BEGIN;
+DROP VIEW IF EXISTS v_spending;
+DROP VIEW IF EXISTS v_transactions;
+ALTER TABLE transactions ADD COLUMN is_cancelled INTEGER NOT NULL DEFAULT 0;
+COMMIT;
 """
 
 
@@ -99,6 +109,9 @@ def connect(path: Path | str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(transactions)")}
+    if columns and "is_cancelled" not in columns:
+        conn.executescript(ADD_IS_CANCELLED)
     conn.executescript(SCHEMA)
     return conn
 

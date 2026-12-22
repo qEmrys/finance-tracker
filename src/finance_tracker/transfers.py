@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 MAX_TIME_DIFFERENCE_S = 5 * 60
+TRANSFER_MCC = 4829
 
 
 @dataclass(frozen=True)
@@ -13,13 +14,16 @@ class Movement:
     account_id: str
     time: int
     amount: int
+    description: str
+    mcc: int | None
 
 
 def find_internal(movements: Iterable[Movement]) -> tuple[set[str], set[str]]:
     """Return ids of internal transfer legs and ids of legs with more than one possible match."""
     by_amount: dict[int, list[Movement]] = defaultdict(list)
     for movement in movements:
-        by_amount[movement.amount].append(movement)
+        if movement.mcc == TRANSFER_MCC:
+            by_amount[movement.amount].append(movement)
 
     matches: dict[str, set[str]] = defaultdict(set)
     for amount, expenses in by_amount.items():
