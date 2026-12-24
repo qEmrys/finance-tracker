@@ -9,6 +9,7 @@ from pathlib import Path
 INTERNAL = "internal"
 INCOME = "income"
 OTHER = "other"
+TRANSFERS_OUT = "transfers_out"
 
 MCC_CATEGORIES: dict[str, tuple[int | range, ...]] = {
     "groceries": (5300, 5411, 5422, 5441, 5451, 5462, 5499, 5921),
@@ -40,13 +41,14 @@ MCC_CATEGORIES: dict[str, tuple[int | range, ...]] = {
     ),
     "utilities_telecom": (4812, 4813, 4814, 4816, 4900),
     "clothing": (5137, 5139, 5611, 5621, 5631, 5641, 5651, 5655, 5661, 5681, 5691, 5697, 5698, 5699, 5948),
+    "shopping": (5262, 5310, 5311, 5331, 5399, 5941, 5943, 5944, 5964, 5977, 5992, 5999),
     "subscriptions_digital": (4899, 5734, range(5815, 5819), 5968, 7372),
     "entertainment": (5735, 5945, 7829, 7832, 7841, 7911, 7922, 7929, 7932, 7933, 7941, range(7991, 8000)),
     "education": (5942, 8211, 8220, 8241, 8244, 8249, 8299, 8351),
     "travel": (range(3000, 4000), 4112, 4411, 4511, 4582, 4722, 7011, 7012, 7032, 7033, 7512, 7513),
     "cash_withdrawal": (6010, 6011),
     "fees": (9211, 9222, 9311, 9399),
-    "transfers_out": (4829, 6012, range(6536, 6539)),
+    TRANSFERS_OUT: (4829, 6012, range(6536, 6539)),
 }
 
 RULE_CATEGORIES = frozenset(MCC_CATEGORIES) | {INCOME, OTHER}

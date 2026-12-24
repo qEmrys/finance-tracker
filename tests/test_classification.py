@@ -59,6 +59,8 @@ def cancellation(id_, time, amount):
         ("Blue Door Coffee #2", 5411, -100, "cafes_restaurants"),
         ("Corner Shop", 5411, -100, "groceries"),
         ("Hotel Example", 3500, -100, "travel"),
+        ("Example Mall", 5311, -100, "shopping"),
+        ("Example Marketplace", 5262, -100, "shopping"),
         ("Mystery", 1, -100, "other"),
         ("Mystery", None, -100, "other"),
         ("From a friend", 4829, 100, "income"),
