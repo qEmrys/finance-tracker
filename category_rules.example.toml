@@ -1,0 +1,15 @@
+# Copy to category_rules.toml in DATA_DIR and adjust. The first matching rule wins.
+# Matching is case-insensitive and looks at the transaction description.
+# Each rule has either `contains` (substring) or `regex`, and a category key.
+
+[[rules]]
+contains = "Blue Door Coffee"
+category = "cafes_restaurants"
+
+[[rules]]
+regex = '^streamly(\.example)?\b'
+category = "subscriptions_digital"
+
+[[rules]]
+contains = "Acme Payroll"
+category = "income"
