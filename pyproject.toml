@@ -10,7 +10,13 @@ dependencies = [
 ]
 
 [dependency-groups]
+analysis = [
+    "jupyterlab>=4.3",
+    "matplotlib>=3.10",
+    "pandas>=2.2",
+]
 dev = [
+    { include-group = "analysis" },
     "pytest>=8.3",
     "ruff>=0.9",
 ]

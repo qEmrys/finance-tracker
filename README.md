@@ -26,7 +26,7 @@ transport            742.0
 ## How it works
 
 ```
-Monobank API ──> monobank.py ──> core.py ──> SQLite ──> v_transactions, v_spending ──> Jupyter
+Monobank API ──> monobank.py ──> core.py ──> SQLite ──> v_transactions, v_spending ──> analysis.py ──> Jupyter
                  rate limit,     windows,      ▲
                  retries         resume        └── categories.py, transfers.py, cancellations.py
 ```
@@ -36,7 +36,7 @@ Monobank API ──> monobank.py ──> core.py ──> SQLite ──> v_transa
 - `core.py` depends only on a small protocol (`source.py`), so the sync logic is tested with an in-memory bank.
 - Amounts are stored as integer kopiykas, and the original JSON of every transaction is kept in `transactions.raw`.
 
-Stack: Python 3.12+, httpx, SQLite, uv, pytest, ruff.
+Stack: Python 3.12+, httpx, SQLite, pandas, matplotlib, Jupyter, uv, pytest, ruff.
 
 ## Installation
 
@@ -78,14 +78,22 @@ The last command recalculates the categories, internal transfers and cancellatio
 
 ### Analysis
 
-```python
-import sqlite3
-import pandas as pd
+[notebooks/spending.ipynb](notebooks/spending.ipynb) shows how much is spent per month, on what, what changed in the last month, the largest merchants, transfers by recipient, the largest single expenses and the merchants without a category. Run it and save the result as a page to open in a browser:
 
-conn = sqlite3.connect("data/finance.sqlite3")
-spending = pd.read_sql("select * from v_spending", conn, parse_dates=["datetime", "date"])
-spending.groupby("category")["amount"].sum().sort_values(ascending=False)
+```powershell
+uv run jupyter nbconvert --execute --to html --no-input --output-dir data notebooks/spending.ipynb
+start data\spending.html
 ```
+
+`data` is the default `DATA_DIR`, which git ignores; use your own path if you changed it. The page contains your real transactions, so keep it private.
+
+To explore further, open the notebook with `uv run jupyter lab notebooks/spending.ipynb`. The number of months is set in its first cell. Before committing a notebook, remove its outputs, otherwise the tests fail:
+
+```powershell
+uv run jupyter nbconvert --clear-output --inplace notebooks/spending.ipynb
+```
+
+The calculations are in [analysis.py](src/finance_tracker/analysis.py), and the notebook opens the database read-only. pandas, matplotlib and JupyterLab are in the `analysis` dependency group, which `uv sync` installs by default. The sync does not need them: `uv sync --no-dev` leaves them out.
 
 `v_spending` has only expenses, with positive amounts and without internal transfers and cancelled payments. `v_transactions` has everything, with signed amounts; filter it by `is_internal` and `is_cancelled` when you look at income. Both use UAH and Europe/Kyiv time.
 
